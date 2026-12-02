@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Abyss: a minimal monochrome theme, inspired by AumGupta's Abyss CSS theme for Jellyfin Web
+        (https://github.com/AumGupta/abyss-jellyfin). Near-black surfaces, frosted grey panels,
+        an off-white accent and generous 12dp rounding.
+    -->
+
+    <color name="theme_abyss_accent">#F5F5F7</color>
+    <color name="theme_abyss_accent_dim">#4DF5F5F7</color>
+    <color name="theme_abyss_accent_faint">#26F5F5F7</color>
+    <color name="theme_abyss_background">#0A0A0B</color>
+    <color name="theme_abyss_surface">#121212</color>
+    <color name="theme_abyss_glass">#F22A2A2A</color>
+    <color name="theme_abyss_tile">#1C1C1E</color>
+    <color name="theme_abyss_tile_alt">#2C2C2E</color>
+
+    <style name="Theme.Jellyfin.Abyss" parent="Theme.Jellyfin">
+        <!-- Colors -->
+        <item name="android:colorPrimary">@color/theme_abyss_surface</item>
+        <item name="android:colorPrimaryDark">@color/theme_abyss_background</item>
+        <item name="android:colorAccent">@color/theme_abyss_accent</item>
+        <item name="defaultBackground">@color/theme_abyss_background</item>
+        <item name="cardImageBackground">@color/theme_abyss_tile</item>
+        <item name="defaultSearchColor">@color/theme_abyss_accent</item>
+        <item name="headerTextColor">@color/theme_abyss_accent</item>
+
+        <!-- Buttons: frosted when idle, solid off-white when focused -->
+        <item name="android:colorButtonNormal">@color/theme_abyss_accent_faint</item>
+        <item name="buttonDefaultNormalBackground">@color/theme_abyss_accent_faint</item>
+        <item name="buttonDefaultHighlightBackground">@color/theme_abyss_accent</item>
+
+        <!-- Inputs -->
+        <item name="inputDefaultStrokeColor">@color/theme_abyss_accent_dim</item>
+        <item name="inputDefaultHighlightBackground">@color/theme_abyss_accent</item>
+
+        <!-- Popup menus use the Abyss glass tint -->
+        <item name="popupMenuBackground">@color/theme_abyss_glass</item>
+
+        <!-- Progress bars -->
+        <item name="progressBackground">@color/theme_abyss_accent_faint</item>
+        <item name="progressPrimary">@color/theme_abyss_accent</item>
+        <item name="progressSecondary">@color/theme_abyss_accent_dim</item>
+
+        <!-- Control icons -->
+        <item name="controlIconBackground">@color/theme_abyss_accent_faint</item>
+        <item name="controlIconForegroundActive">@color/theme_abyss_accent</item>
+        <item name="controlIconForegroundInactive">@color/theme_abyss_accent_dim</item>
+
+        <!-- QR drawables -->
+        <item name="qrBackground">@color/theme_abyss_accent</item>
+        <item name="qrForeground">@color/theme_abyss_surface</item>
+
+        <!-- Rounding values (Abyss uses a 12px radius everywhere) -->
+        <item name="cardRounding">12dp</item>
+        <item name="buttonRounding">12dp</item>
+        <item name="inputRounding">12dp</item>
+        <item name="popupMenuRounding">12dp</item>
+
+        <!-- Dim unfocused grid items a bit more so the focused card stands out -->
+        <item name="overlayDimDimmedLevel">40%</item>
+
+        <!-- Tile colors: monochrome instead of Jellyfin blues -->
+        <item name="tile_port_person_bg">@color/theme_abyss_tile</item>
+        <item name="tile_port_video_bg">@color/theme_abyss_tile</item>
+        <item name="tile_land_folder_bg">@color/theme_abyss_tile</item>
+        <item name="tile_chapter_bg">@color/theme_abyss_tile</item>
+        <item name="tile_land_tv_bg">@color/theme_abyss_tile</item>
+        <item name="tile_port_tv_bg">@color/theme_abyss_tile</item>
+        <item name="tile_actors_bg">@color/theme_abyss_tile</item>
+        <item name="tile_land_photo_bg">@color/theme_abyss_tile</item>
+        <item name="tile_port_folder_bg">@color/theme_abyss_tile</item>
+        <item name="tile_land_series_timer_bg">@color/theme_abyss_tile</item>
+        <item name="tile_audio_bg">@color/theme_abyss_tile_alt</item>
+        <item name="tile_artists_bg">@color/theme_abyss_tile_alt</item>
+        <item name="tile_genres_bg">@color/theme_abyss_tile_alt</item>
+        <item name="tile_search_bg">@color/theme_abyss_tile_alt</item>
+        <item name="tile_suggestions_bg">@color/theme_abyss_tile_alt</item>
+        <item name="tile_port_grid_bg">@color/theme_abyss_tile_alt</item>
+        <item name="tile_letters_bg">@color/theme_abyss_tile_alt</item>
+        <item name="tile_port_guide_bg">@color/theme_abyss_tile_alt</item>
+        <item name="tile_port_series_timer_bg">@color/theme_abyss_tile_alt</item>
+        <item name="tile_port_time_bg">@color/theme_abyss_tile_alt</item>
+    </style>
+</resources>

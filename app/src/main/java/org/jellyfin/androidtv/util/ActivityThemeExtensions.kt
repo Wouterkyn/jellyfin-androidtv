@@ -6,6 +6,9 @@ import androidx.lifecycle.ViewModel
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.preference.UserPreferences
 import org.jellyfin.androidtv.preference.constant.AppTheme
+import org.jellyfin.androidtv.ui.base.ActiveColorScheme
+import org.jellyfin.androidtv.ui.base.abyssColorScheme
+import org.jellyfin.androidtv.ui.base.colorScheme
 import org.koin.android.ext.android.inject
 import timber.log.Timber
 
@@ -17,6 +20,16 @@ private val AppTheme.style
 		AppTheme.DARK -> R.style.Theme_Jellyfin
 		AppTheme.EMERALD -> R.style.Theme_Jellyfin_Emerald
 		AppTheme.MUTED_PURPLE -> R.style.Theme_Jellyfin_MutedPurple
+		AppTheme.ABYSS -> R.style.Theme_Jellyfin_Abyss
+	}
+
+/**
+ * Getter to get the Compose color scheme for a given theme.
+ */
+private val AppTheme.composeColorScheme
+	get() = when (this) {
+		AppTheme.ABYSS -> abyssColorScheme()
+		else -> colorScheme()
 	}
 
 /**
@@ -45,6 +58,7 @@ fun FragmentActivity.applyTheme() {
 			Timber.i("Applying theme $theme")
 			viewModel.theme = theme
 			setTheme(theme.style)
+			ActiveColorScheme.current = theme.composeColorScheme
 		}
 	}
 }

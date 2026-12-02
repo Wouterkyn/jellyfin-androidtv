@@ -86,4 +86,49 @@ data class ColorScheme(
 	val scrim: Color,
 )
 
-val LocalColorScheme = staticCompositionLocalOf { colorScheme() }
+/**
+ * Color scheme inspired by AumGupta's Abyss CSS theme for Jellyfin Web: near-black surfaces, frosted
+ * grey panels and an off-white (#F5F5F7) accent instead of the usual Jellyfin blue.
+ */
+fun abyssColorScheme(): ColorScheme = ColorScheme(
+	background = Color(0xFF0A0A0B),
+	onBackground = Color(0xFFF5F5F7),
+	button = Color(0x33F5F5F7),
+	onButton = Color(0xFFF5F5F7),
+	buttonFocused = Color(0xFFF5F5F7),
+	onButtonFocused = Color(0xFF121212),
+	buttonDisabled = Color(0x14F5F5F7),
+	onButtonDisabled = Color(0xFF6E6E73),
+	buttonActive = Color(0x59F5F5F7),
+	onButtonActive = Color(0xFFF5F5F7),
+	input = Color(0x33F5F5F7),
+	onInput = Color(0xFFF5F5F7),
+	inputFocused = Color(0xFFF5F5F7),
+	onInputFocused = Color(0xFF121212),
+	rangeControlBackground = Color(0x33F5F5F7),
+	rangeControlFill = Color(0xFFF5F5F7),
+	rangeControlKnob = Color(0xFFFFFFFF),
+	seekbarBuffer = Color(0x66F5F5F7),
+	recording = Color(0xFFF92672),
+	onRecording = Color(0xFFFFFFFF),
+	badge = Color(0xCCF5F5F7),
+	onBadge = Color(0xFF121212),
+	listHeader = Color(0xFFF5F5F7),
+	listOverline = Color(0xFF8E8E93),
+	listHeadline = Color(0xFFF5F5F7),
+	listCaption = Color(0xFFAEAEB2),
+	listButton = Color.Transparent,
+	listButtonFocused = Color(0x33F5F5F7),
+	surface = Color(0xF21C1C1E),
+	scrim = Color(0xFF000000).copy(alpha = 0.75f),
+)
+
+/**
+ * The color scheme for the currently applied app theme. Set by `applyTheme()` before any content is created, and
+ * used when no [LocalColorScheme] is provided further up the composition.
+ */
+object ActiveColorScheme {
+	var current: ColorScheme = colorScheme()
+}
+
+val LocalColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
