@@ -48,6 +48,7 @@ import org.koin.compose.viewmodel.koinActivityViewModel
 enum class MainToolbarActiveButton {
 	User,
 	Home,
+	Calendar,
 	Search,
 
 	None,
@@ -141,6 +142,15 @@ private fun MainToolbar(
 						},
 						colors = if (activeButton == MainToolbarActiveButton.Home) activeButtonColors else ButtonDefaults.colors(),
 						content = { Text(stringResource(R.string.lbl_home)) }
+					)
+					Button(
+						onClick = {
+							if (activeButton != MainToolbarActiveButton.Calendar) {
+								navigationRepository.navigate(Destinations.calendar)
+							}
+						},
+						colors = if (activeButton == MainToolbarActiveButton.Calendar) activeButtonColors else ButtonDefaults.colors(),
+						content = { Text(stringResource(R.string.lbl_calendar)) }
 					)
 					Button(
 						onClick = {
