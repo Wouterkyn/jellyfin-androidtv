@@ -48,13 +48,7 @@ import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.shared.toolbar.MainToolbar
 import org.jellyfin.androidtv.ui.shared.toolbar.MainToolbarActiveButton
-import org.jellyfin.androidtv.util.apiclient.getUrl
-import org.jellyfin.androidtv.util.apiclient.itemImages
-import org.jellyfin.androidtv.util.apiclient.seriesPrimaryImage
-import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.model.api.BaseItemDto
-import org.jellyfin.sdk.model.api.ImageType
-import org.jellyfin.sdk.model.api.LocationType
+import org.jellyfin.androidtv.util.getTimeFormatter
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.time.LocalDate
@@ -127,27 +121,41 @@ private fun CalendarContent(state: CalendarState.Loaded) {
 		}
 	}
 
-	Row(
-		horizontalArrangement = Arrangement.spacedBy(32.dp),
-		modifier = Modifier
-			.fillMaxSize()
-			.padding(horizontal = 48.dp),
-	) {
-		CalendarColumn(
-			title = stringResource(R.string.calendar_recently_aired),
-			emptyMessage = stringResource(R.string.calendar_recently_aired_empty, CalendarViewModel.RECENT_DAYS.toInt()),
-			days = state.recentlyAired,
-			firstItemFocusRequester = recentFocusRequester,
-			modifier = Modifier.weight(1f),
-		)
+	Column(modifier = Modifier.fillMaxSize()) {
+		if (state.sonarrError != null) {
+			Text(
+				text = stringResource(R.string.calendar_sonarr_error, state.sonarrError),
+				color = JellyfinTheme.colorScheme.listCaption,
+				maxLines = 1,
+				overflow = TextOverflow.Ellipsis,
+				modifier = Modifier.padding(horizontal = 48.dp),
+			)
+		}
 
-		CalendarColumn(
-			title = stringResource(R.string.calendar_coming_up),
-			emptyMessage = stringResource(R.string.calendar_coming_up_empty),
-			days = state.comingUp,
-			firstItemFocusRequester = upcomingFocusRequester,
-			modifier = Modifier.weight(1f),
-		)
+		Row(
+			horizontalArrangement = Arrangement.spacedBy(32.dp),
+			modifier = Modifier
+				.fillMaxSize()
+				.padding(horizontal = 48.dp),
+		) {
+			CalendarColumn(
+				title = stringResource(R.string.calendar_recently_aired),
+				emptyMessage = stringResource(R.string.calendar_recently_aired_empty, CalendarViewModel.RECENT_DAYS.toInt()),
+				days = state.recentlyAired,
+				firstItemFocusRequester = recentFocusRequester,
+				modifier = Modifier.weight(1f),
+			)
+
+			CalendarColumn(
+				title = stringResource(R.string.calendar_coming_up),
+				emptyMessage = stringResource(
+					if (state.sonarrEnabled) R.string.calendar_coming_up_empty_sonarr else R.string.calendar_coming_up_empty
+				),
+				days = state.comingUp,
+				firstItemFocusRequester = upcomingFocusRequester,
+				modifier = Modifier.weight(1f),
+			)
+		}
 	}
 }
 
@@ -173,7 +181,7 @@ private fun CalendarColumn(
 				Text(emptyMessage)
 			}
 		} else {
-			val firstEpisodeId = days.first().episodes.firstOrNull()?.id
+			val firstEntryKey = days.first().entries.firstOrNull()?.key
 
 			LazyColumn(
 				contentPadding = PaddingValues(bottom = 32.dp),
@@ -189,10 +197,10 @@ private fun CalendarColumn(
 						)
 					}
 
-					items(day.episodes, key = { episode -> "episode-${day.date}-${episode.id}" }) { episode ->
+					items(day.entries, key = { entry -> entry.key }) { entry ->
 						CalendarEpisode(
-							episode = episode,
-							modifier = if (episode.id == firstEpisodeId) {
+							entry = entry,
+							modifier = if (entry.key == firstEntryKey) {
 								Modifier.focusRequester(firstItemFocusRequester)
 							} else {
 								Modifier
@@ -207,25 +215,30 @@ private fun CalendarColumn(
 
 @Composable
 private fun CalendarEpisode(
-	episode: BaseItemDto,
+	entry: CalendarEntry,
 	modifier: Modifier = Modifier,
 ) {
-	val api = koinInject<ApiClient>()
+	val context = LocalContext.current
 	val navigationRepository = koinInject<NavigationRepository>()
-	val image = remember(episode) { episode.seriesPrimaryImage ?: episode.itemImages[ImageType.PRIMARY] }
-	val imageUrl = remember(image) { image?.getUrl(api, maxHeight = 240) }
-	val inLibrary = episode.locationType != LocationType.VIRTUAL
+	val time = remember(entry.time, context) { entry.time?.let { context.getTimeFormatter().format(it) } }
+	val status = when (entry.status) {
+		CalendarStatus.WATCHED -> stringResource(R.string.calendar_watched)
+		CalendarStatus.AVAILABLE -> stringResource(R.string.calendar_ready_to_watch)
+		CalendarStatus.DOWNLOADED -> stringResource(R.string.calendar_downloaded)
+		CalendarStatus.MISSING -> stringResource(R.string.calendar_missing)
+		CalendarStatus.UPCOMING -> stringResource(R.string.calendar_not_aired)
+	}
 
 	ListButton(
 		onClick = {
 			// Episodes that are not in the library yet have no useful details page, so open the series instead
-			val target = if (inLibrary) episode.id else episode.seriesId ?: episode.id
-			navigationRepository.navigate(Destinations.itemDetails(target))
+			val target = entry.itemId ?: entry.seriesId
+			if (target != null) navigationRepository.navigate(Destinations.itemDetails(target))
 		},
 		leadingContent = {
 			AsyncImage(
-				url = imageUrl,
-				blurHash = image?.blurHash,
+				url = entry.imageUrl,
+				blurHash = entry.blurHash,
 				aspectRatio = 2f / 3f,
 				scaleType = ImageView.ScaleType.CENTER_CROP,
 				modifier = Modifier
@@ -235,28 +248,20 @@ private fun CalendarEpisode(
 		},
 		overlineContent = {
 			Text(
-				text = episode.seriesName.orEmpty(),
+				text = entry.seriesName,
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis,
 			)
 		},
 		headingContent = {
 			Text(
-				text = episode.episodeLabel(),
+				text = entry.episodeLabel(),
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis,
 			)
 		},
 		captionContent = {
-			Text(
-				text = stringResource(
-					when {
-						!inLibrary -> R.string.calendar_not_in_library
-						episode.userData?.played == true -> R.string.calendar_watched
-						else -> R.string.calendar_ready_to_watch
-					}
-				),
-			)
+			Text(listOfNotNull(time, status).joinToString(" · "))
 		},
 		modifier = modifier,
 	)
@@ -266,16 +271,16 @@ private fun CalendarEpisode(
  * Formats an episode as "S1E5 · Episode name".
  */
 @Composable
-private fun BaseItemDto.episodeLabel(): String {
+private fun CalendarEntry.episodeLabel(): String {
 	val special = stringResource(R.string.calendar_special)
 	val number = when {
-		parentIndexNumber == 0 -> special
-		parentIndexNumber != null && indexNumber != null -> "S${parentIndexNumber}E${indexNumber}"
-		indexNumber != null -> "E${indexNumber}"
+		seasonNumber == 0 -> special
+		seasonNumber != null && episodeNumber != null -> "S${seasonNumber}E${episodeNumber}"
+		episodeNumber != null -> "E${episodeNumber}"
 		else -> null
 	}
 
-	return listOfNotNull(number, name?.takeIf { it.isNotBlank() }).joinToString(" · ")
+	return listOfNotNull(number, title?.takeIf { it.isNotBlank() }).joinToString(" · ")
 }
 
 @Composable

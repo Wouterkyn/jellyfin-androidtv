@@ -50,6 +50,17 @@ class UserPreferences(context: Context) : SharedPreferenceStore(
 		 */
 		var backdropBehavior = enumPreference("backdrop_behavior", BackdropBehavior.BACKDROP_WITH_BLUR)
 
+		/* Calendar */
+		/**
+		 * Address of a Sonarr instance used to add air times and missing episodes to the calendar. Empty when not used.
+		 */
+		var sonarrUrl = stringPreference("sonarr_url", "")
+
+		/**
+		 * API key for [sonarrUrl].
+		 */
+		var sonarrApiKey = stringPreference("sonarr_api_key", "")
+
 		/* Playback - General*/
 		/**
 		 * Maximum bitrate in megabit for playback.

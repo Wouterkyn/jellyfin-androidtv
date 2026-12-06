@@ -66,6 +66,16 @@ fun SettingsMainScreen() {
 
 		item {
 			ListButton(
+				leadingContent = { Icon(painterResource(R.drawable.ic_calendar), contentDescription = null) },
+				headingContent = { Text(stringResource(R.string.pref_sonarr)) },
+				captionContent = { Text(stringResource(R.string.pref_sonarr_caption)) },
+				onClick = { router.push(Routes.SONARR) },
+				modifier = Modifier.focusKey(Routes.SONARR),
+			)
+		}
+
+		item {
+			ListButton(
 				leadingContent = { Icon(painterResource(R.drawable.ic_error), contentDescription = null) },
 				headingContent = { Text(stringResource(R.string.pref_telemetry_category)) },
 				onClick = { router.push(Routes.TELEMETRY) },
