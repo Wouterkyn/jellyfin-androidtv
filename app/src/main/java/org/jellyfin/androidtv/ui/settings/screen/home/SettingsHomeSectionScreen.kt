@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.constant.HomeSectionType
-import org.jellyfin.androidtv.preference.UserSettingPreferences
+import org.jellyfin.androidtv.preference.HomeSectionPreferences
 import org.jellyfin.androidtv.ui.base.Text
 import org.jellyfin.androidtv.ui.base.form.RadioButton
 import org.jellyfin.androidtv.ui.base.list.ListButton
@@ -23,7 +23,7 @@ import org.koin.compose.koinInject
 @Composable
 fun SettingsHomeSectionScreen(index: Int) {
 	val router = LocalRouter.current
-	val userSettingPreferences = koinInject<UserSettingPreferences>()
+	val userSettingPreferences = koinInject<HomeSectionPreferences>()
 	val sectionPreference = userSettingPreferences.homesections.getOrNull(index)
 
 	if (sectionPreference == null) {

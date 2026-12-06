@@ -1,5 +1,6 @@
 package org.jellyfin.androidtv.di
 
+import org.jellyfin.androidtv.preference.HomeSectionPreferences
 import org.jellyfin.androidtv.preference.LiveTvPreferences
 import org.jellyfin.androidtv.preference.PreferencesRepository
 import org.jellyfin.androidtv.preference.SystemPreferences
@@ -13,6 +14,7 @@ val preferenceModule = module {
 
 	single { LiveTvPreferences(get()) }
 	single { UserSettingPreferences(get()) }
+	single { HomeSectionPreferences(get()) }
 	single { UserPreferences(get()) }
 	single { SystemPreferences(get()) }
 	single { TelemetryPreferences(get()) }

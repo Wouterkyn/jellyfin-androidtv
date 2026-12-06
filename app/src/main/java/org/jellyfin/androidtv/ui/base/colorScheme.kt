@@ -122,7 +122,7 @@ fun abyssColorScheme(): ColorScheme = ColorScheme(
 	listCaption = Color(0xFFAEAEB2),
 	listButton = Color.Transparent,
 	listButtonFocused = Color(0x33F5F5F7),
-	surface = Color(0xF21C1C1E),
+	surface = Color(0xFF161618),
 	scrim = Color(0xFF000000).copy(alpha = 0.75f),
 )
 
