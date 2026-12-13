@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Abyss: same size round buttons for every player control, so they read as a single bar -->
+    <dimen name="lb_control_button_diameter" tools:override="true">56dp</dimen>
+    <dimen name="lb_control_button_height" tools:override="true">56dp</dimen>
+    <dimen name="lb_control_button_secondary_diameter" tools:override="true">56dp</dimen>
+    <dimen name="lb_control_button_secondary_height" tools:override="true">56dp</dimen>
+    <dimen name="lb_control_icon_width" tools:override="true">28dp</dimen>
+    <dimen name="lb_control_icon_height" tools:override="true">28dp</dimen>
+    <dimen name="lb_playback_controls_child_margin_default" tools:override="true">40dp</dimen>
+</resources>

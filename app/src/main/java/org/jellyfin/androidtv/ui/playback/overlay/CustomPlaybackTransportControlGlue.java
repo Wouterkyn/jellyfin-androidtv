@@ -7,9 +7,7 @@ import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.leanback.media.PlaybackTransportControlGlue;
@@ -19,7 +17,6 @@ import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.PlaybackControlsRow;
 import androidx.leanback.widget.PlaybackRowPresenter;
 import androidx.leanback.widget.PlaybackTransportRowPresenter;
-import androidx.leanback.widget.PlaybackTransportRowView;
 import androidx.leanback.widget.RowPresenter;
 
 import org.jellyfin.androidtv.R;
@@ -139,26 +136,21 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
                     mEndsText.setTextAppearance(context, androidx.leanback.R.style.Widget_Leanback_PlaybackControlsTimeStyle);
                     setEndTime();
 
-                    LinearLayout view = (LinearLayout) vh.view;
+                    // Abyss: show the end time after the playback times, next to the progress bar. Views are looked up by
+                    // id because the transport row layout is overridden (res/layout/lb_playback_transport_controls_row.xml).
+                    View totalTime = vh.view.findViewById(androidx.leanback.R.id.total_time);
+                    if (totalTime != null && totalTime.getParent() instanceof ViewGroup) {
+                        LinearLayout.LayoutParams endsLayoutParams = new LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT);
+                        endsLayoutParams.setMarginStart(Math.round(16 * context.getResources().getDisplayMetrics().density));
+                        ((ViewGroup) totalTime.getParent()).addView(mEndsText, endsLayoutParams);
+                    }
 
-                    PlaybackTransportRowView bar = (PlaybackTransportRowView) view.getChildAt(1);
-                    FrameLayout v = (FrameLayout) bar.getChildAt(0);
-                    mButtonRef = (LinearLayout) v.getChildAt(0);
-
-                    bar.removeViewAt(0);
-                    RelativeLayout rl = new RelativeLayout(context);
-                    RelativeLayout.LayoutParams rlp = new RelativeLayout.LayoutParams(
-                            RelativeLayout.LayoutParams.WRAP_CONTENT,
-                            RelativeLayout.LayoutParams.WRAP_CONTENT);
-                    rl.addView(v);
-
-                    RelativeLayout.LayoutParams rlp2 = new RelativeLayout.LayoutParams(
-                            RelativeLayout.LayoutParams.WRAP_CONTENT,
-                            RelativeLayout.LayoutParams.WRAP_CONTENT);
-                    rlp2.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-                    rlp2.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-                    rl.addView(mEndsText, rlp2);
-                    bar.addView(rl, 0, rlp);
+                    ViewGroup controlsDock = vh.view.findViewById(androidx.leanback.R.id.controls_dock);
+                    if (controlsDock != null && controlsDock.getChildCount() > 0 && controlsDock.getChildAt(0) instanceof LinearLayout) {
+                        mButtonRef = (LinearLayout) controlsDock.getChildAt(0);
+                    }
                 }
 
                 return vh;
@@ -234,7 +226,8 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
         if (secondaryActionsAdapter.size() > 0)
             secondaryActionsAdapter.clear();
 
-        // Primary Items
+        // Abyss: one Netflix-like control bar. The primary actions (left side) are the playback controls,
+        // the secondary actions (right side) are everything else, starting with next/previous episode.
         primaryActionsAdapter.add(playPauseAction);
         VideoPlayerAdapter playerAdapter = getPlayerAdapter();
 
@@ -243,20 +236,12 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
             primaryActionsAdapter.add(fastForwardAction);
         }
 
-        if (playerAdapter.hasSubs()) {
-            primaryActionsAdapter.add(closedCaptionsAction);
-        }
-
-        if (playerAdapter.hasMultiAudio()) {
-            primaryActionsAdapter.add(selectAudioAction);
-        }
-
         if (playerAdapter.isLiveTv()) {
             primaryActionsAdapter.add(channelBarChannelAction);
             primaryActionsAdapter.add(guideAction);
         }
 
-        // Secondary Items
+        // Right side
         if (playerAdapter.isLiveTv()) {
             secondaryActionsAdapter.add(previousLiveTvChannelAction);
             if (playerAdapter.canRecordLiveTv()) {
@@ -271,6 +256,14 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
 
         if (playerAdapter.hasNextItem()) {
             secondaryActionsAdapter.add(skipNextAction);
+        }
+
+        if (playerAdapter.hasSubs()) {
+            secondaryActionsAdapter.add(closedCaptionsAction);
+        }
+
+        if (playerAdapter.hasMultiAudio()) {
+            secondaryActionsAdapter.add(selectAudioAction);
         }
 
         if (playerAdapter.hasChapters()) {
