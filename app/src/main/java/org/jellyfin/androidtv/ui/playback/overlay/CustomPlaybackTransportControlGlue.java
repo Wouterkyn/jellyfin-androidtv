@@ -226,14 +226,23 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
         if (secondaryActionsAdapter.size() > 0)
             secondaryActionsAdapter.clear();
 
-        // Abyss: one Netflix-like control bar. The primary actions (left side) are the playback controls,
-        // the secondary actions (right side) are everything else, starting with next/previous episode.
+        // Abyss: one Netflix-like control bar. The primary actions (left side) are the playback controls plus
+        // subtitles and audio, the secondary actions (right side) are everything else, starting with next/previous episode.
         primaryActionsAdapter.add(playPauseAction);
         VideoPlayerAdapter playerAdapter = getPlayerAdapter();
 
         if (playerAdapter.canSeek()) {
             primaryActionsAdapter.add(rewindAction);
             primaryActionsAdapter.add(fastForwardAction);
+        }
+
+        // Subtitles and audio are used a lot, keep them right next to the playback controls
+        if (playerAdapter.hasSubs()) {
+            primaryActionsAdapter.add(closedCaptionsAction);
+        }
+
+        if (playerAdapter.hasMultiAudio()) {
+            primaryActionsAdapter.add(selectAudioAction);
         }
 
         if (playerAdapter.isLiveTv()) {
@@ -256,14 +265,6 @@ public class CustomPlaybackTransportControlGlue extends PlaybackTransportControl
 
         if (playerAdapter.hasNextItem()) {
             secondaryActionsAdapter.add(skipNextAction);
-        }
-
-        if (playerAdapter.hasSubs()) {
-            secondaryActionsAdapter.add(closedCaptionsAction);
-        }
-
-        if (playerAdapter.hasMultiAudio()) {
-            secondaryActionsAdapter.add(selectAudioAction);
         }
 
         if (playerAdapter.hasChapters()) {

@@ -104,32 +104,31 @@
                 android:layout_marginStart="6dp" />
         </LinearLayout>
 
-        <!-- One control bar: primary controls left, everything else right -->
-        <LinearLayout
+        <!--
+            One control bar: primary controls left, everything else right. A FrameLayout is used because the
+            primary controls view from Leanback is match_parent wide, in a horizontal LinearLayout it would push the
+            secondary controls off screen.
+        -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:gravity="center_vertical"
-            android:layoutDirection="ltr"
-            android:orientation="horizontal">
+            android:layoutDirection="ltr">
 
             <FrameLayout
                 android:id="@+id/controls_dock"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical"
                 android:layout_marginStart="@dimen/lb_playback_transport_controlbar_margin_start" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
 
             <FrameLayout
                 android:id="@+id/secondary_controls_dock"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical" />
+        </FrameLayout>
     </androidx.leanback.widget.PlaybackTransportRowView>
 </LinearLayout>
