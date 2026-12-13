@@ -377,6 +377,8 @@
     <string name="pref_theme_muted_purple">Muted purple</string>
     <string name="pref_theme_abyss">Abyss</string>
     <string name="lbl_calendar">Calendar</string>
+    <string name="home_section_released_this_week">Released this week</string>
+    <string name="home_section_coming_this_week">Coming this week</string>
     <string name="calendar_recently_aired">Recently aired</string>
     <string name="calendar_coming_up">Coming up</string>
     <string name="calendar_recently_aired_empty">No episodes aired in the last %1$d days.</string>

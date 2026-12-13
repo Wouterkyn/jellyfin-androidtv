@@ -21,5 +21,9 @@ enum class HomeSectionType(
 	ACTIVE_RECORDINGS("activerecordings", R.string.home_section_active_recordings),
 	NEXT_UP("nextup", R.string.home_section_next_up),
 	LIVE_TV("livetv", R.string.home_section_livetv),
+
+	// Abyss: episode calendar rows (only stored on the device, unknown to jellyfin-web)
+	CALENDAR_RELEASED("abyss_calendar_released", R.string.home_section_released_this_week),
+	CALENDAR_COMING("abyss_calendar_coming", R.string.home_section_coming_this_week),
 	NONE("none", R.string.home_section_none),
 }

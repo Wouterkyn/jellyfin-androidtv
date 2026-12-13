@@ -140,7 +140,7 @@ private fun CalendarContent(state: CalendarState.Loaded) {
 		) {
 			CalendarColumn(
 				title = stringResource(R.string.calendar_recently_aired),
-				emptyMessage = stringResource(R.string.calendar_recently_aired_empty, CalendarViewModel.RECENT_DAYS.toInt()),
+				emptyMessage = stringResource(R.string.calendar_recently_aired_empty, CalendarRepository.RECENT_DAYS.toInt()),
 				days = state.recentlyAired,
 				firstItemFocusRequester = recentFocusRequester,
 				modifier = Modifier.weight(1f),

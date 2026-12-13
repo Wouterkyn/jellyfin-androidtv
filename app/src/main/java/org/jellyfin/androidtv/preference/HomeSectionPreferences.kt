@@ -20,13 +20,13 @@ class HomeSectionPreferences(context: Context) : SharedPreferenceStore(
 
 		val homesection0 = enumPreference("homesection0", HomeSectionType.RESUME)
 		val homesection1 = enumPreference("homesection1", HomeSectionType.NEXT_UP)
-		val homesection2 = enumPreference("homesection2", HomeSectionType.LATEST_MEDIA)
-		val homesection3 = enumPreference("homesection3", HomeSectionType.LIBRARY_TILES_SMALL)
-		val homesection4 = enumPreference("homesection4", HomeSectionType.RESUME_AUDIO)
-		val homesection5 = enumPreference("homesection5", HomeSectionType.RESUME_BOOK)
-		val homesection6 = enumPreference("homesection6", HomeSectionType.LIVE_TV)
-		val homesection7 = enumPreference("homesection7", HomeSectionType.NONE)
-		val homesection8 = enumPreference("homesection8", HomeSectionType.NONE)
+		val homesection2 = enumPreference("homesection2", HomeSectionType.CALENDAR_RELEASED)
+		val homesection3 = enumPreference("homesection3", HomeSectionType.CALENDAR_COMING)
+		val homesection4 = enumPreference("homesection4", HomeSectionType.LATEST_MEDIA)
+		val homesection5 = enumPreference("homesection5", HomeSectionType.LIBRARY_TILES_SMALL)
+		val homesection6 = enumPreference("homesection6", HomeSectionType.RESUME_AUDIO)
+		val homesection7 = enumPreference("homesection7", HomeSectionType.RESUME_BOOK)
+		val homesection8 = enumPreference("homesection8", HomeSectionType.LIVE_TV)
 		val homesection9 = enumPreference("homesection9", HomeSectionType.NONE)
 	}
 

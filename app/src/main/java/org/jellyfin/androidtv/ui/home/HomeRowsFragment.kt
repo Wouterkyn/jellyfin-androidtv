@@ -14,7 +14,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -39,6 +41,9 @@ import org.jellyfin.androidtv.preference.HomeSectionPreferences
 import org.jellyfin.androidtv.ui.GridButton
 import org.jellyfin.androidtv.ui.browsing.CompositeClickedListener
 import org.jellyfin.androidtv.ui.browsing.CompositeSelectedListener
+import org.jellyfin.androidtv.ui.calendar.CalendarEntry
+import org.jellyfin.androidtv.ui.calendar.CalendarRepository
+import org.jellyfin.androidtv.ui.calendar.CalendarState
 import org.jellyfin.androidtv.ui.itemhandling.BaseRowItem
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
 import org.jellyfin.androidtv.ui.itemhandling.ItemRowAdapter
@@ -53,12 +58,18 @@ import org.jellyfin.androidtv.ui.presentation.PositionableListRowPresenter
 import org.jellyfin.androidtv.util.KeyProcessor
 import org.jellyfin.playback.core.PlaybackManager
 import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.exception.ApiClientException
 import org.jellyfin.sdk.api.sockets.subscribe
 import org.jellyfin.sdk.model.api.LibraryChangedMessage
 import org.jellyfin.sdk.model.api.UserDataChangedMessage
 import org.koin.android.ext.android.inject
 import timber.log.Timber
 import kotlin.time.Duration.Companion.seconds
+
+/**
+ * Number of days before and after today shown in the "this week" calendar rows.
+ */
+private const val CALENDAR_DAYS = 6L
 
 class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyListener {
 	private val api by inject<ApiClient>()
@@ -75,6 +86,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 	private val navigationRepository by inject<NavigationRepository>()
 	private val itemLauncher by inject<ItemLauncher>()
 	private val keyProcessor by inject<KeyProcessor>()
+	private val calendarRepository by inject<CalendarRepository>()
 
 	private val helper by lazy { HomeFragmentHelper(requireContext(), userRepository, userPreferences) }
 
@@ -120,6 +132,14 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 					rows.add(HomeFragmentLiveTVRow(requireActivity(), userRepository))
 					rows.add(helper.loadOnNow())
 				}
+
+				HomeSectionType.CALENDAR_RELEASED -> rows.add(
+					HomeFragmentCalendarRow(HomeFragmentCalendarRow.Type.RELEASED, getCalendar(), lifecycleScope)
+				)
+
+				HomeSectionType.CALENDAR_COMING -> rows.add(
+					HomeFragmentCalendarRow(HomeFragmentCalendarRow.Type.COMING, getCalendar(), lifecycleScope)
+				)
 
 				HomeSectionType.NONE -> Unit
 			}
@@ -180,6 +200,20 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 		// Subscribe to Audio messages
 		mediaManager.addAudioEventListener(this)
 	}
+
+	/**
+	 * Episode calendar for this week, shared by the "released" and "coming" rows so it's only loaded once.
+	 */
+	private var calendar: Deferred<CalendarState.Loaded?>? = null
+
+	private fun getCalendar(): Deferred<CalendarState.Loaded?> = calendar ?: lifecycleScope.async {
+		try {
+			calendarRepository.load(recentDays = CALENDAR_DAYS, upcomingDays = CALENDAR_DAYS)
+		} catch (err: ApiClientException) {
+			Timber.w(err, "Failed to load episode calendar for home rows")
+			null
+		}
+	}.also { calendar = it }
 
 	override fun onKey(v: View?, keyCode: Int, event: KeyEvent?): Boolean {
 		if (event?.action != KeyEvent.ACTION_UP) return false
@@ -256,6 +290,13 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 					LiveTvOption.LIVE_TV_RECORDINGS_OPTION_ID -> navigationRepository.navigate(Destinations.liveTvRecordings)
 					LiveTvOption.LIVE_TV_SERIES_OPTION_ID -> navigationRepository.navigate(Destinations.liveTvSeriesRecordings)
 				}
+			}
+
+			if (item is CalendarEntry) {
+				// Open the episode when it's in the library, otherwise its series
+				val target = item.itemId ?: item.seriesId
+				if (target != null) navigationRepository.navigate(Destinations.itemDetails(target))
+				return
 			}
 
 			if (item !is BaseRowItem) return
